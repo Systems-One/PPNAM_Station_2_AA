@@ -50,13 +50,12 @@ class SettingsRepository @Inject constructor(
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
         AppSettings(
-            mqttHost             = prefs[Keys.MQTT_HOST]            ?: "mqtt.sysone.co.za",
-            mqttPort             = prefs[Keys.MQTT_PORT]            ?: 443,
-            mqttUseWebSocket     = prefs[Keys.MQTT_USE_WEBSOCKET]   ?: true,
-            mqttUseTls           = prefs[Keys.MQTT_USE_TLS]         ?: true,
-            // No `?: "admin"`. An unprovisioned handheld reports no credential rather than
-            // silently presenting a shared one — see AppSettings.hasBrokerCredential.
-            mqttUsername         = prefs[Keys.MQTT_USERNAME].orEmpty(),
+            mqttHost             = prefs[Keys.MQTT_HOST]            ?: AppSettings().mqttHost,
+            mqttPort             = prefs[Keys.MQTT_PORT]            ?: AppSettings().mqttPort,
+            mqttUseWebSocket     = prefs[Keys.MQTT_USE_WEBSOCKET]   ?: AppSettings().mqttUseWebSocket,
+            mqttUseTls           = prefs[Keys.MQTT_USE_TLS]         ?: AppSettings().mqttUseTls,
+            // Until Settings saves its own, the handheld uses the site broker's default credential.
+            mqttUsername         = prefs[Keys.MQTT_USERNAME]        ?: AppSettings().mqttUsername,
             mqttPassword         = readPassword(prefs[Keys.LEGACY_MQTT_PASSWORD]),
             requestTimeoutMs     = prefs[Keys.REQUEST_TIMEOUT_MS]   ?: AppSettings().requestTimeoutMs,
             autoLogoutMinutes    = prefs[Keys.AUTO_LOGOUT_MINUTES]   ?: AppSettings().autoLogoutMinutes
@@ -74,7 +73,7 @@ class SettingsRepository @Inject constructor(
             credentialStore.store(legacyPlaintext)
             return legacyPlaintext
         }
-        return ""
+        return AppSettings().mqttPassword
     }
 
     suspend fun current(): AppSettings = settingsFlow.first()

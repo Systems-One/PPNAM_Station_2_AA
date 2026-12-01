@@ -10,25 +10,25 @@ package com.mitas.ppnam.station2aa.domain.model
  * from hardware once and persisted by
  * [com.mitas.ppnam.station2aa.data.identity.DeviceIdentity], never configured.
  *
- * ### Broker credentials have NO defaults
+ * ### Default broker: the Mitas site broker
  *
- * [mqttUsername] and [mqttPassword] previously defaulted to `admin`/`admin`. The Schema 4.1
- * handoff blocks production on the absence of exactly that: shared handheld credentials, source-code
- * credentials, and APK constants must all be gone, and each handheld must have its own broker
- * credential bound to its own client ID. A default in this data class is an APK constant — it ships
- * inside the app to every device — so the only correct default is empty.
+ * A freshly installed handheld connects to the site broker — `mqtt://10.50.50.1:1883`, plain TCP
+ * (no WebSocket, no TLS) — as `Mitas`, without being configured by hand. Every field stays
+ * editable in Settings, and a value saved there wins over these defaults. Be aware of what the
+ * default credential trades away: it is an APK constant shipped to every device, readable by
+ * anyone who unpacks the APK, so it is only as safe as the broker ACL behind it.
  *
  * The password is never persisted here. [com.mitas.ppnam.station2aa.data.security.SecureCredentialStore]
  * holds it encrypted under an Android Keystore key; this field carries it in memory only, between
  * being read out of that store and being handed to the MQTT client.
  */
 data class AppSettings(
-    val mqttHost: String = "mqtt.sysone.co.za",
-    val mqttPort: Int = 443,
-    val mqttUseWebSocket: Boolean = true,
-    val mqttUseTls: Boolean = true,
-    val mqttUsername: String = "",
-    val mqttPassword: String = "",
+    val mqttHost: String = "10.50.50.1",
+    val mqttPort: Int = 1883,
+    val mqttUseWebSocket: Boolean = false,
+    val mqttUseTls: Boolean = false,
+    val mqttUsername: String = "Mitas",
+    val mqttPassword: String = "Mit@s007",
     val requestTimeoutMs: Long = 10_000L,
     /** Inactivity auto sign-out in whole minutes, 0 = never (S1's rule, applied fleet-wide). */
     val autoLogoutMinutes: Int = AutoLogout.DEFAULT_MINUTES,

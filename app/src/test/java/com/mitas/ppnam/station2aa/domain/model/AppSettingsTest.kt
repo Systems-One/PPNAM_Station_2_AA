@@ -10,39 +10,35 @@ class AppSettingsTest {
     // hardware by data.identity.DeviceIdentity, never configured.
 
     @Test
-    fun `default mqtt host is mqtt sysone co za`() {
-        assertEquals("mqtt.sysone.co.za", AppSettings().mqttHost)
+    fun `default mqtt host is the Mitas site broker`() {
+        assertEquals("10.50.50.1", AppSettings().mqttHost)
     }
 
     @Test
-    fun `default mqtt port is 443`() {
-        assertEquals(443, AppSettings().mqttPort)
+    fun `default mqtt port is 1883`() {
+        assertEquals(1883, AppSettings().mqttPort)
     }
 
     @Test
-    fun `default uses websocket and tls`() {
+    fun `default is plain mqtt without websocket or tls`() {
         val s = AppSettings()
-        assertTrue(s.mqttUseWebSocket)
-        assertTrue(s.mqttUseTls)
+        assertFalse(s.mqttUseWebSocket)
+        assertFalse(s.mqttUseTls)
     }
 
     @Test
-    fun `there are no default broker credentials`() {
-        // This test used to assert admin/admin. The Schema 4.1 handoff blocks production on the
-        // absence of exactly that — shared handheld credentials, source-code credentials and APK
-        // constants must all be gone, and each handheld needs its own credential bound to its own
-        // client ID. A default here IS an APK constant: it ships to every device inside the app.
+    fun `the default broker credential is the Mitas site account`() {
         val s = AppSettings()
 
-        assertEquals("", s.mqttUsername)
-        assertEquals("", s.mqttPassword)
-        assertFalse("an unprovisioned handheld must not claim to have a credential", s.hasBrokerCredential)
+        assertEquals("Mitas", s.mqttUsername)
+        assertEquals("Mit@s007", s.mqttPassword)
+        assertTrue(s.hasBrokerCredential)
     }
 
     @Test
     fun `a handheld reports provisioned only when both parts are present`() {
-        assertFalse(AppSettings(mqttUsername = "station2-hh-01").hasBrokerCredential)
-        assertFalse(AppSettings(mqttPassword = "secret").hasBrokerCredential)
+        assertFalse(AppSettings(mqttUsername = "station2-hh-01", mqttPassword = "").hasBrokerCredential)
+        assertFalse(AppSettings(mqttUsername = "", mqttPassword = "secret").hasBrokerCredential)
         assertFalse(AppSettings(mqttUsername = "  ", mqttPassword = "secret").hasBrokerCredential)
         assertTrue(AppSettings(mqttUsername = "station2-hh-01", mqttPassword = "secret").hasBrokerCredential)
     }
